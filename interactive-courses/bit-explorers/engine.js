@@ -57,7 +57,7 @@ export const courseScore = r => {
     const values = Object.values(r.q);
     const timeMs = STEPS.filter(timed).reduce((n, s) => n + (r.q[s.id]?.activeMs || 0), 0);
     return {score:checkpoints.length?Math.round(checksDone/checkpoints.length*100):0,
-        checkpoints:checksDone,checkpointTotal:checkpoints.length,practices:practiceDone,practiceTotal:practices.length,choicePenalty:0,hintPenalty:0,timeMs,done,totalSteps:STEPS.length,
+        checkpoints:checksDone,checkpointTotal:checkpoints.length,independentCheckpoints:checkpoints.filter(s=>r.q[s.id]?.firstCorrect===true&&!(r.q[s.id]?.hints||0)).length,practices:practiceDone,practiceTotal:practices.length,choicePenalty:0,hintPenalty:0,timeMs,done,totalSteps:STEPS.length,
         progress:Math.round(done/STEPS.length*100),reached:r.maxStep+1,
         corrected:values.filter(q=>q.ok && q.wrongSubmissions>0).length,
         submissions:values.reduce((n,q)=>n+q.submissions,0),hints:values.reduce((n,q)=>n+q.hints,0),

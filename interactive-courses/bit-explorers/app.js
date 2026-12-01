@@ -1,7 +1,7 @@
 // Student course and teacher dashboard for the Bit Explorers class site.
 import {STEPS,CARDS,HEART,CHAPS,CHAPTER_STARTS,problems,optionOrder,hintLimit} from './content.js';
 import {chapterVisual} from './visuals.js';
-import * as course from './engine.js';
+import * as course from './engine.js?v=20261201-independent-challenge';
 import * as cloud from '../../cloud.js?v=20261118-teacher-ownership-v3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -62,7 +62,7 @@ function loginScreen(message='',teacherMode=false){
 }
 function teacherAnswerDetails(student){
  const r=student.state?.state||{},current=STEPS[r.step],items=STEPS.map((step,k)=>{const q=r.q?.[step.id];if(!q)return '';let answer=q.answer;if(Array.isArray(answer))answer=answer.map(v=>typeof v==='boolean'?(v?'有':'沒有'):v).join(' / ');else if(answer===undefined||answer===null)answer='尚未作答';else answer=String(answer);if(answer.length>120)answer=answer.slice(0,120)+'…';return '<li class="'+(q.ok?'answer-ok':'')+'"><b>'+(q.ok?'✓':'·')+' '+esc(step.h||('第 '+(k+1)+' 步'))+'</b><span>答案：'+esc(answer)+' · 作答 '+(q.submissions||0)+' 次 · 提示 '+(q.hints||0)+' 次</span></li>';}).filter(Boolean).join('');
- const place=current?('第 '+(current.ch+1)+' 章「'+CHAPS[current.ch]+'」 · '+(current.h||'任務')):'尚未開始';return '<details class="student-record-details"><summary>查看作答紀錄 · '+(r.maxStep+1)+'／'+STEPS.length+' 步</summary><p class="meta">目前進度：'+esc(place)+'；完成步驟 '+(student.state?.metrics?.done||0)+' 步。</p><ol>'+(items||'<li>尚無作答紀錄</li>')+'</ol></details>';
+  const place=current?('第 '+(current.ch+1)+' 章「'+CHAPS[current.ch]+'」 · '+(current.h||'任務')):'尚未開始';return '<details class="student-record-details"><summary>查看作答紀錄 · '+(r.maxStep+1)+'／'+STEPS.length+' 步</summary><p class="meta">目前進度：'+esc(place)+'；完成步驟 '+(student.state?.metrics?.done||0)+' 步；首次獨立答對 '+(student.state?.metrics?.independentCheckpoints||0)+'／'+(student.state?.metrics?.checkpointTotal||6)+' 個檢核。</p><ol>'+(items||'<li>尚無作答紀錄</li>')+'</ol></details>';
 }
 async function renderTeacher(profile){
  $('#reset').hidden=true;$('#student-logout').hidden=true;
@@ -125,7 +125,7 @@ const liveMs=(r,s)=>{const q=r.q[s.id]||{};return (q.activeMs||0)+(q.ok||!Number
 function scorePanel(v){
  const m=v.metrics,f=v.feedback,attempt=v.state?.attempt||1;
  if(!m)return '';
- return '<div class="student-dashboard-grid"><div class="panel learning-record"><p class="eyebrow">學習紀錄</p><h3>我的任務進度</h3><p class="grade">'+m.score+'／100</p><p>已完成 '+m.checkpoints+'／'+m.checkpointTotal+' 個章末檢核。'+(attempt>1?'這是第 '+attempt+' 次練習。':'')+'</p><div class="checkpoint-strip">'+Array.from({length:m.checkpointTotal},(_,i)=>'<span class="'+(i<m.checkpoints?'done':'')+'">'+(i<m.checkpoints?'✓':i+1)+'</span>').join('')+'</div><p>完成 '+m.done+'／'+m.totalSteps+' 個步驟（'+m.progress+'%） · 已試 '+m.submissions+' 次 · 看過 '+m.hints+' 個提示</p><details><summary>分數怎麼算？</summary><p>六個章末檢核平均計分，每關約 16.7 分。練習答錯、使用提示和重試都不扣分。老師可以在後台查看進度和檢核分數。</p><p>你已完成 '+m.practices+'／'+m.practiceTotal+' 個互動練習。略過 '+m.skipped+' 個活動。</p></details><div class="report"><b>學習回饋</b><p>'+esc(f.strength)+'</p><p>'+esc(f.advice)+'</p><p>'+esc(f.comment)+'</p></div></div><div id="student-extras" class="student-rank-column">'+extrasHTML+'</div></div>';
+  return '<div class="student-dashboard-grid"><div class="panel learning-record"><p class="eyebrow">學習紀錄</p><h3>我的任務進度</h3><p class="grade">'+m.score+'／100</p><p>已完成 '+m.checkpoints+'／'+m.checkpointTotal+' 個章末檢核。'+(attempt>1?'這是第 '+attempt+' 次練習。':'')+'</p><div class="checkpoint-strip">'+Array.from({length:m.checkpointTotal},(_,i)=>'<span class="'+(i<m.checkpoints?'done':'')+'">'+(i<m.checkpoints?'✓':i+1)+'</span>').join('')+'</div><p>完成 '+m.done+'／'+m.totalSteps+' 個步驟（'+m.progress+'%） · 已試 '+m.submissions+' 次 · 看過 '+m.hints+' 個提示</p><p>⭐ 獨立挑戰加分 +'+m.independentCheckpoints+'（首次獨立答對，另計）</p><details><summary>分數怎麼算？</summary><p>六個章末檢核平均計分，每關約 16.7 分。練習答錯、使用提示和重試都不扣分。</p><p>首次作答且未看提示就答對章末檢核，每題另得 1 點獨立挑戰加分；看提示仍可拿滿基本分，獎勵不影響 100 分排行榜。老師可以在後台查看進度、分數、作答和提示紀錄。</p><p>你已完成 '+m.practices+'／'+m.practiceTotal+' 個互動練習。略過 '+m.skipped+' 個活動。</p></details><div class="report"><b>學習回饋</b><p>'+esc(f.strength)+'</p><p>'+esc(f.advice)+'</p><p>'+esc(f.comment)+'</p></div></div><div id="student-extras" class="student-rank-column">'+extrasHTML+'</div></div>';
 }
 const isAction=s=>['text','opt','conv','build','trick','pixel','wave'].includes(s.t);
 const fill=(text,p)=>String(text||'').replace(/\{(letter|code|bits|word|value|parts)\}/g,(_,k)=>k==='parts'?[...(p?.bits||'')].map((b,i,a)=>b==='1'?2**(a.length-1-i):0).filter(Boolean).join(' + '):p?.[k]??'');
