@@ -25,8 +25,23 @@ function renderStudentMaterials(){
   const groups=new Map();for(const row of rows){const key=JSON.stringify([row.grade,row.title,row.unit||'']);if(!groups.has(key))groups.set(key,{grade:row.grade,title:row.title,unit:row.unit||'',description:row.description||'',files:[]});groups.get(key).files.push(row);}
   const visible=[...groups.values()].filter(g=>!query||[g.title,g.unit,g.description,...g.files.map(f=>f.original_name)].some(t=>String(t||'').toLowerCase().includes(query)));
   $('#material-list').innerHTML=visible.map(g=>'<details class="material-card material-group"><summary><div class="card-top"><span class="grade-chip">'+gradeName(g.grade)+'</span><span class="file-type">'+g.files.length+' 個檔案</span></div><h3>'+esc(g.title)+'</h3>'+(g.unit?'<p class="unit">'+esc(g.unit)+'</p>':'')+'<p class="description">'+esc(g.description||'老師準備的學習資源。')+'</p><span class="group-open">點開查看教材清單　＋</span></summary><div class="group-files">'+g.files.map(f=>{const url=previewUrl(f),image=isImageFile(f),name=esc(f.original_name),type=esc(typeName[f.resource_type]||typeName.other);return '<div class="group-file '+(image?'has-image-preview':'')+'">'+(image?'<div class="image-preview-card"><button type="button" class="image-preview" data-image-preview data-image-src="'+esc(url)+'" data-image-name="'+name+'" aria-label="預覽 '+name+'"><img src="'+esc(url)+'" alt="'+name+'" loading="lazy"><span>點圖預覽</span></button><b class="image-file-name">'+name+'</b><small class="image-file-type">'+type+'</small></div>':'<span class="group-file-info"><b>'+name+'</b><small>'+type+'</small></span>')+'<span class="group-file-actions"><a class="download-btn" href="'+esc(publicUrl(f))+'" target="_blank" rel="noopener" download="'+name+'">下載</a></span></div>';}).join('')+'</div></details>').join('');
-  const fileRows=$('#material-list').querySelectorAll('.group-file');let fileIndex=0;for(const group of visible)for(const file of group.files){if(isHtmlFile(file)){const filename=fileRows[fileIndex]?.querySelector('.group-file-info b');if(filename){const link=document.createElement('a');link.className='html-file-open';link.href=previewUrl(file);link.target='_blank';link.rel='noopener noreferrer';link.textContent=filename.textContent;link.title='在新視窗開啟 '+filename.textContent;filename.replaceWith(link);}}fileIndex++;}
+  const fileRows=$('#material-list').querySelectorAll('.group-file');let fileIndex=0;for(const group of visible)for(const file of group.files){if(isHtmlFile(file)){const rowEl=fileRows[fileIndex],url=previewUrl(file),title=file.original_name||'網頁教材';if(rowEl){rowEl.classList.add('has-html-open');const filename=rowEl.querySelector('.group-file-info b');if(filename){const link=document.createElement('a');link.className='html-file-open';link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=filename.textContent;link.title='在新視窗開啟 '+title;link.onclick=e=>{e.preventDefault();openHtmlMaterial(url,title);};filename.replaceWith(link);}const actions=rowEl.querySelector('.group-file-actions');if(actions){const openBtn=document.createElement('button');openBtn.type='button';openBtn.className='download-btn open-html-btn';openBtn.textContent='開啟';openBtn.title='在新視窗開啟 '+title;openBtn.onclick=()=>openHtmlMaterial(url,title);actions.prepend(openBtn);}}}fileIndex++;}
   bindImagePreviews();
+}
+async function openHtmlMaterial(url,title){
+  const win=window.open('about:blank','_blank');
+  if(!win){alert('瀏覽器封鎖了彈出視窗，請允許此網站開啟新視窗後再試一次。');return;}
+  try{win.document.title='載入中… '+(title||'');win.document.body.innerHTML='<p style="font-family:system-ui,sans-serif;padding:24px;color:#173e56">正在開啟「'+esc(title||'網頁教材')+'」，請稍候…</p>';}catch{}
+  try{
+    const res=await fetch(url,{cache:'no-store'});
+    if(!res.ok)throw Error('無法讀取教材檔案（HTTP '+res.status+'）');
+    const html=await res.text();
+    const blobUrl=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+    win.location.replace(blobUrl);
+  }catch(err){
+    try{win.close();}catch{}
+    alert('開啟網頁教材失敗：'+err.message);
+  }
 }
 function bindImagePreviews(){
   let dialog=document.querySelector('#image-preview-dialog');
