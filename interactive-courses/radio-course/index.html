@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f1f8fb" />
+  <title>廣播音樂節目製作｜課程行程詳細流程圖</title>
+  <link rel="icon" href="../../favicon.ico" />
+  <style>
+    :root {
+      --bg: #f1f8fb;
+      --card: #ffffff;
+      --soft: #f4fafc;
+      --ink: #173e56;
+      --muted: #5a7587;
+      --line: #c9e0eb;
+      --teal: #16849b;
+      --teal-dark: #11516a;
+      --c1: #2563eb;
+      --c2: #0d9488;
+      --c3: #7c3aed;
+      --c4: #ea580c;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --err: #dc2626;
+      --err-bg: #fef2f2;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --shadow: 0 10px 30px rgba(23, 62, 86, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0 14px 48px;
+      font-family: system-ui, -apple-system, "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: radial-gradient(ellipse at 95% 2%, #d9f1f6 0, transparent 28rem), var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 4px 6px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--teal-dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+    }
+    .brand b { display: block; font-size: 16px; }
+    .brand small { display: block; font-size: 12px; color: var(--muted); }
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .home-link {
+      text-decoration: none;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--teal-dark);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .home-link:hover { border-color: var(--teal); background: #eaf6fa; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Cloud Auth Bar */
+    .auth-card {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .auth-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .auth-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .auth-form input {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfdfe;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+    }
+    .auth-form input:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(22, 132, 155, 0.14);
+    }
+    .seat-input { width: 205px; }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .sync-pill.ok { background: var(--ok-bg); border-color: #bbf7d0; color: var(--ok); }
+    .sync-pill.warn { background: var(--warn-bg); border-color: #fde68a; color: var(--warn); }
+    .sync-pill.err { background: var(--err-bg); border-color: #fecaca; color: var(--err); }
+
+    .user-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--teal-dark);
+    }
+
+    /* Teacher Panel */
+    .teacher-panel {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .teacher-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .teacher-controls select {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fbfdfe;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      min-width: 200px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e6f0f5;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th { background: var(--soft); color: var(--muted); font-size: 12px; }
+    tr:last-child td { border-bottom: 0; }
+    .mini-bar {
+      display: inline-block;
+      width: 72px;
+      height: 7px;
+      border-radius: 99px;
+      background: #dcecf3;
+      overflow: hidden;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .mini-bar > i {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), #22c55e);
+    }
+    .chip-done {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--soft);
+      color: var(--muted);
+    }
+    .chip-done.full { background: var(--ok-bg); color: var(--ok); }
+
+    /* Header */
+    .hero {
+      padding: 22px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #e2f3f8;
+      color: var(--teal-dark);
+    }
+    h1 {
+      margin: 8px 0 4px;
+      font-size: clamp(22px, 3.5vw, 30px);
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      min-width: 230px;
+    }
+    .progress-box {
+      width: 100%;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .progress-top span:last-child { color: var(--teal); }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #dcecf3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), #22c55e);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    button {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--teal-dark);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { background: #eaf6fa; border-color: var(--teal); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary {
+      background: linear-gradient(110deg, var(--teal-dark), var(--teal));
+      color: #fff;
+      border: 0;
+    }
+    button.primary:hover { filter: brightness(1.07); }
+
+    /* Overview Grid */
+    .section-pad { padding: 20px 22px; }
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .ov-item {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+    }
+    .ov-item .ov-head {
+      font-weight: 800;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+    .ov-item p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Flowchart stages */
+    .flow-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+    }
+    .flow-hint { font-size: 12px; color: var(--muted); }
+
+    .stage { overflow: hidden; }
+    .stage-head {
+      padding: 13px 20px;
+      background: var(--soft);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stage-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .stage-title { margin: 0; font-size: 16px; font-weight: 800; }
+    .stage-tag {
+      font-size: 12px;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--line);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .speed-tip {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--warn);
+      background: var(--warn-bg);
+      border: 1px dashed #f59e0b;
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+    .stage-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+    .check-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 13px;
+      border-radius: 12px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      font-size: 14px;
+    }
+    .check-card:hover { border-color: var(--teal); background: #eaf6fa; }
+    .check-card.white { background: #fff; }
+    .check-card.white:hover { background: #f4fafc; }
+    .check-card input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      accent-color: var(--teal);
+      cursor: pointer;
+    }
+    .check-card input:checked + .check-text {
+      opacity: 0.58;
+      text-decoration: line-through;
+    }
+    .check-text strong { display: block; margin-bottom: 2px; }
+    .check-text small { display: block; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .mini-label { display: block; font-size: 11px; font-weight: 800; color: var(--c3); margin-bottom: 2px; }
+
+    .checkpoint {
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--soft);
+      border-left: 4px solid var(--teal);
+      color: var(--ink);
+    }
+    .checkpoint span { color: var(--muted); }
+
+    .loop-box {
+      border: 2px dashed var(--c3);
+      border-radius: 14px;
+      padding: 14px;
+      background: #faf7ff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .loop-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--c3);
+    }
+    .loop-head span:last-child { font-weight: 500; font-size: 12px; color: var(--muted); }
+
+    .decision {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .decision-branches { display: flex; flex-wrap: wrap; gap: 8px; }
+    .branch-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+    }
+
+    .arrow { display: flex; justify-content: center; color: var(--teal); margin: -6px 0; }
+
+    .timeline { display: flex; align-items: stretch; gap: 10px; }
+    .tl-block {
+      flex: 1;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--teal);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      font-size: 13px;
+    }
+    .tl-block.wide { flex: 1.5; }
+    .tl-block strong { display: block; margin-bottom: 4px; }
+    .tl-block small { display: block; font-size: 12px; color: var(--muted); }
+    .tl-arrow { display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--muted); }
+
+    .warning-card {
+      border: 2px solid var(--err);
+      background: var(--err-bg);
+      padding: 18px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .warning-icon { font-size: 26px; line-height: 1; }
+    .warning-card h2 { margin: 0 0 6px; font-size: 16px; color: var(--err); }
+    .warning-card p { margin: 0 0 6px; font-size: 14px; }
+    .warning-card small { font-size: 12px; color: #7f1d1d; }
+
+    .faq-item {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .faq-item strong { display: block; font-size: 14px; margin-bottom: 4px; }
+    .faq-item p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 8px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 760px) {
+      .overview-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .timeline { flex-direction: column; }
+      .tl-arrow { transform: rotate(90deg); }
+      .controls { width: 100%; align-items: stretch; }
+      .btn-row { justify-content: flex-start; }
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; padding: 0; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Topbar -->
+    <nav class="topbar no-print">
+      <a class="brand" href="../../" aria-label="回資訊科技教材站首頁">
+        <span class="brand-mark">🎧</span>
+        <span><b>廣播音樂節目製作</b><small>資訊科技教材站 ・ 雲端進度檢核</small></span>
+      </a>
+      <div class="top-actions">
+        <a class="home-link" href="../../">← 回教材首頁</a>
+        <button type="button" id="btn-logout" class="hidden">登出</button>
+      </div>
+    </nav>
+
+    <!-- Cloud Auth Bar -->
+    <section class="card auth-card no-print" id="auth-card">
+      <!-- Logged out view -->
+      <div id="auth-guest">
+        <div class="auth-row">
+          <form id="seat-login-form" class="auth-form">
+            <label for="seat-input" style="font-size:13px;font-weight:700;">學生雲端紀錄：</label>
+            <input id="seat-input" class="seat-input" type="text" inputmode="numeric" maxlength="5" pattern="\d{5}" placeholder="輸入 5 位數班級座號，如 90230" required />
+            <button type="submit" class="primary" id="btn-seat-login">登入座號</button>
+          </form>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="guest-status" class="sync-pill warn">⚠️ 未登入（電腦還原會清空）</span>
+            <button type="button" id="btn-toggle-teacher">🔐 老師查看全班</button>
+          </div>
+        </div>
+        <form id="teacher-login-form" class="auth-form hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);">
+          <span style="font-size:13px;font-weight:700;">老師登入：</span>
+          <input id="teacher-email" type="email" placeholder="教師 Email" autocomplete="username" required />
+          <input id="teacher-pass" type="password" placeholder="密碼" autocomplete="current-password" required />
+          <button type="submit" class="primary" id="btn-teacher-login">登入查看全班進度</button>
+        </form>
+        <p id="auth-error" style="margin:8px 0 0;font-size:12px;color:var(--err);" class="hidden"></p>
+      </div>
+
+      <!-- Logged in view -->
+      <div id="auth-user" class="auth-row hidden">
+        <div class="user-badge" id="user-badge">👤 載入中…</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="sync-status" class="sync-pill">準備中…</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Teacher Class Progress Panel -->
+    <section class="card teacher-panel hidden no-print" id="teacher-panel">
+      <div class="teacher-controls">
+        <div>
+          <h2 class="section-title" style="margin:0;">📊 全班進度總覽（廣播音樂節目製作）</h2>
+          <p id="teacher-summary" style="margin:4px 0 0;font-size:12px;color:var(--muted);">請選擇班級檢視學生勾選進度。</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="class-select" aria-label="選擇班級"></select>
+          <button type="button" id="btn-refresh-class">重新整理</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>班級座號</th>
+              <th>總進度</th>
+              <th>第一節 (3)</th>
+              <th>第二節 (2)</th>
+              <th>第三節 (4)</th>
+              <th>第四節 (3)</th>
+              <th>最後更新</th>
+            </tr>
+          </thead>
+          <tbody id="teacher-tbody">
+            <tr><td colspan="7" style="color:var(--muted);text-align:center;">載入中…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Header -->
+    <header class="card hero">
+      <div>
+        <span class="pill">🎧 課程作業指南 ・ 共四節課</span>
+        <h1>課程行程詳細流程圖</h1>
+        <p class="subtitle">登入 5 位數座號後，照著步驟一步步勾選，進度會自動存到雲端，不怕電腦還原！</p>
+      </div>
+      <div class="controls no-print">
+        <div class="progress-box">
+          <div class="progress-top">
+            <span>我的完成進度</span>
+            <span id="progress-text">0 / 12 (0%)</span>
+          </div>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btn-reset">重設勾選</button>
+          <button type="button" class="primary" onclick="window.print()">列印 / 存 PDF</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Overview -->
+    <section class="card section-pad">
+      <h2 class="section-title">🗺️ 一眼看懂：四節課分別在做什麼？</h2>
+      <div class="overview-grid">
+        <div class="ov-item">
+          <div class="ov-head" style="color:var(--c1)">第一節｜寫稿與選歌</div>
+          <p>規劃「開場旁白（自我介紹）」、挑「背景音樂」與選好「1～3 首歌曲」。</p>
+        </div>
+        <div class="ov-item">
+          <div class="ov-head" style="color:var(--c2)">第二節｜錄製開場</div>
+          <p>實際錄製「開場旁白」並搭配「背景音樂」，調整好音量。</p>
+        </div>
+        <div class="ov-item">
+          <div class="ov-head" style="color:var(--c3)">第三節｜錄製歌曲介紹</div>
+          <p>錄製 1～3 首歌曲介紹、個人感想，或說明要點播給誰與意義。</p>
+        </div>
+        <div class="ov-item">
+          <div class="ov-head" style="color:var(--c4)">第四節｜結尾、輸出、欣賞</div>
+          <p>錄製「結尾詞」、匯出完整音訊檔，並進行課堂作品欣賞。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flowchart -->
+    <div class="flow-header">
+      <h2 class="section-title" style="margin:0">📋 詳細執行流程圖（由上往下依序進行）</h2>
+      <span class="flow-hint no-print">💡 登入座號後勾選會即時同步到雲端</span>
+    </div>
+
+    <!-- Stage 1 (Merged Pre-class + Stage 1 with 3rd item) -->
+    <section class="card stage">
+      <div class="stage-head">
+        <div class="stage-title-wrap">
+          <span class="badge" style="background:var(--c1)">第一節</span>
+          <h3 class="stage-title">開場旁白設計與背景音樂（自我介紹）</h3>
+        </div>
+        <span class="stage-tag">階段重點：先寫稿、選音樂與選歌（還不用錄音）</span>
+      </div>
+      <div class="stage-body">
+        <div class="speed-tip">⚡ 小提醒：事先完成旁白與選歌，可以大幅加速後續作業進度！</div>
+        <div class="grid-3">
+          <label class="check-card">
+            <input type="checkbox" class="step-check" data-id="s1_1" />
+            <span class="check-text">
+              <strong>1. 撰寫「開場旁白」稿（自我介紹）</strong>
+              <small>例：大家好，我是＿＿＿，歡迎收聽我的音樂節目！今天要跟大家分享＿＿＿。</small>
+            </span>
+          </label>
+          <label class="check-card">
+            <input type="checkbox" class="step-check" data-id="s1_2" />
+            <span class="check-text">
+              <strong>2. 挑選「開場背景音樂」</strong>
+              <small>選擇適合當作自我介紹襯底的音樂（建議純音樂或節奏輕快、不干擾說話的曲目）。</small>
+            </span>
+          </label>
+          <label class="check-card">
+            <input type="checkbox" class="step-check" data-id="s1_3" />
+            <span class="check-text">
+              <strong>3. 選好歌曲（1～3 首）</strong>
+              <small>確定要介紹的 1～3 首歌名與順序，避免之後找歌花太久時間。</small>
+            </span>
+          </label>
+        </div>
+        <div class="checkpoint" style="border-left-color:var(--c1)">
+          <strong>✅ 本節檢核點：</strong>
+          <span>開場自我介紹講稿已完成 ＋ 開場背景音樂與 1～3 首歌曲已選好 → 進入第二節！</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="arrow" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 28 28"><line x1="14" y1="2" x2="14" y2="21" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><polyline points="7,15 14,23 21,15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <!-- Stage 2 -->
+    <section class="card stage">
+      <div class="stage-head">
+        <div class="stage-title-wrap">
+          <span class="badge" style="background:var(--c2)">第二節</span>
+          <h3 class="stage-title">錄製開場旁白 ＋ 音樂</h3>
+        </div>
+        <span class="stage-tag">階段重點：把第一節設計好的內容錄出來</span>
+      </div>
+      <div class="stage-body">
+        <div class="grid-2">
+          <label class="check-card">
+            <input type="checkbox" class="step-check" data-id="s2_1" />
+            <span class="check-text">
+              <strong>1. 錄製「開場旁白」（人聲）</strong>
+              <small>照著第一節寫好的自我介紹稿錄音，語速放慢、吐字清楚。</small>
+            </span>
+          </label>
+          <label class="check-card">
+            <input type="checkbox" class="step-check" data-id="s2_2" />
+            <span class="check-text">
+              <strong>2. 加入「背景音樂」並調整音量</strong>
+              <small>將背景音樂放入音軌，記得調低音樂音量，避免蓋過自我介紹的聲音。</small>
+            </span>
+          </label>
+        </div>
+        <div class="checkpoint" style="border-left-color:var(--c2)">
+          <strong>✅ 本節檢核點：</strong>
+          <span>試聽「開場段落」，確認人聲清楚、音樂搭配順暢 → 進入第三節！</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="arrow" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 28 28"><line x1="14" y1="2" x2="14" y2="21" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><polyline points="7,15 14,23 21,15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <!-- Stage 3 -->
+    <section class="card stage">
+      <div class="stage-head">
+        <div class="stage-title-wrap">
+          <span class="badge" style="background:var(--c3)">第三節</span>
+          <h3 class="stage-title">錄製歌曲介紹（1～3 首）</h3>
+        </div>
+        <span class="stage-tag">階段重點：至少 1 首，最多 3 首</span>
+      </div>
+      <div class="stage-body">
+        <div class="loop-box">
+          <div class="loop-head">
+            <span>🔁 每首歌重複以下流程（共做 1～3 首）</span>
+            <span>每首歌都要講清楚內容再接歌曲</span>
+          </div>
+          <div class="grid-3">
+            <label class="check-card white">
+              <input type="checkbox" class="step-check" data-id="s3_a" />
+              <span class="check-text">
+                <span class="mini-label">內容重點 A</span>
+                <strong>歌曲介紹</strong>
+                <small>介紹這首歌的歌名、歌手、曲風或背景故事。</small>
+              </span>
+            </label>
+            <label class="check-card white">
+              <input type="checkbox" class="step-check" data-id="s3_b" />
+              <span class="check-text">
+                <span class="mini-label">內容重點 B（感想或點播擇一／都說）</span>
+                <strong>個人感想</strong>
+                <small>分享你聽這首歌的感覺、為什麼喜歡這首歌。</small>
+              </span>
+            </label>
+            <label class="check-card white">
+              <input type="checkbox" class="step-check" data-id="s3_c" />
+              <span class="check-text">
+                <span class="mini-label">內容重點 C（感想或點播擇一／都說）</span>
+                <strong>點播對象與意義</strong>
+                <small>說明要<strong>點播給誰</strong>，以及<strong>那位人對你的意義</strong>。</small>
+              </span>
+            </label>
+          </div>
+          <label class="check-card white">
+            <input type="checkbox" class="step-check" data-id="s3_song" />
+            <span class="check-text">
+              <strong>搭配放入該首歌曲音檔</strong>
+              <small>錄完這首歌的介紹旁白後，把對應的歌曲接在後面（或剪輯適當長度）。</small>
+            </span>
+          </label>
+          <div class="decision">
+            <strong>◆ 判斷：還要介紹下一首歌嗎？</strong>
+            <div class="decision-branches">
+              <span class="branch-pill"><strong>要（未滿 3 首）</strong> → 回到上方再錄下一首 🔁</span>
+              <span class="branch-pill"><strong>完成（1～3 首）</strong> → 進入第四節 ⬇️</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="arrow" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 28 28"><line x1="14" y1="2" x2="14" y2="21" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><polyline points="7,15 14,23 21,15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+
+    <!-- Stage 4 -->
+    <section class="card stage">
+      <div class="stage-head">
+        <div class="stage-title-wrap">
+          <span class="badge" style="background:var(--c4)">第四節</span>
+          <h3 class="stage-title">錄製結尾詞 ＋ 輸出，作品欣賞</h3>
+        </div>
+        <span class="stage-tag">階段重點：收尾、匯出成品、班上欣賞</span>
+      </div>
+      <div class="stage-body">
+        <div class="grid-3">
+          <label class="check-card">
+            <input type="checkbox" class="step-check" data-id="s4_1" />
+            <span class="check-text">
+              <strong>1. 錄製「結尾詞」</strong>
+              <small>向聽眾道別、感謝收聽（例：今天的節目就到這邊，謝謝大家收聽，下次見！）。</small>
+            </span>
+          </label>
+          <label class="check-card">
+            <input type="checkbox" class="step-check" data-id="s4_2" />
+            <span class="check-text">
+              <strong>2. 試聽並「輸出」檔案</strong>
+              <small>從頭聽到尾確認沒缺漏或爆音，再將專案<strong>匯出／輸出</strong>成完整的音訊檔（如 MP3 / WAV）。</small>
+            </span>
+          </label>
+          <label class="check-card">
+            <input type="checkbox" class="step-check" data-id="s4_3" />
+            <span class="check-text">
+              <strong>3. 課堂「作品欣賞」</strong>
+              <small>繳交作業，並在課堂上與老師、同學互相欣賞彼此的作品。</small>
+            </span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final Structure -->
+    <section class="card section-pad">
+      <h2 class="section-title">🎚️ 最後成品應該長這樣（音檔順序示意）</h2>
+      <div class="timeline">
+        <div class="tl-block" style="border-top-color:var(--c2)">
+          <strong>① 開場段落</strong>
+          <small>自我介紹旁白 ＋ 背景音樂</small>
+          <small>（第 1～2 節完成）</small>
+        </div>
+        <div class="tl-arrow">➜</div>
+        <div class="tl-block wide" style="border-top-color:var(--c3)">
+          <strong>② 歌曲介紹主體（1～3 首）</strong>
+          <small>[ 歌曲介紹／感想／點播與意義 ＋ 歌曲 ] × 1～3 次</small>
+          <small>（第 3 節完成）</small>
+        </div>
+        <div class="tl-arrow">➜</div>
+        <div class="tl-block" style="border-top-color:var(--c4)">
+          <strong>③ 結尾段落</strong>
+          <small>結尾詞 ＋ 輸出成完整音檔</small>
+          <small>（第 4 節完成）</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- Copyright Warning -->
+    <section class="card warning-card">
+      <div class="warning-icon" aria-hidden="true">🚫</div>
+      <div>
+        <h2>重要規定：作業內容請勿公開到網路！</h2>
+        <p>本課程中的<strong>音樂錄製僅供課堂學習使用</strong>，未經授權將含有版權音樂的錄音檔上傳至公開平台（如 YouTube、Instagram、TikTok、Facebook、公開雲端連結等），會<strong>涉及著作權問題</strong>。</p>
+        <small>✅ 正確做法：僅在課堂繳交與班上作品欣賞使用，請勿公開分享到網路上。</small>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="card section-pad">
+      <h2 class="section-title">💡 學生最常搞混的 4 件事（防呆提醒）</h2>
+      <div class="grid-2">
+        <div class="faq-item">
+          <strong>Q1：第一節跟第二節差在哪？</strong>
+          <p><strong>第一節是「準備與設計」</strong>（寫自我介紹稿、找背景音樂、選好 1～3 首歌）；<strong>第二節才是「動手錄音與配樂」</strong>（把旁白錄進去並加上背景音樂）。</p>
+        </div>
+        <div class="faq-item">
+          <strong>Q2：第三節一定要介紹滿 3 首歌嗎？</strong>
+          <p>不一定！規定是 <strong>1～3 首</strong>。時間有限就先紮實做好 1 首，有時間再做到第 2、第 3 首，避免貪多導致來不及輸出。</p>
+        </div>
+        <div class="faq-item">
+          <strong>Q3：介紹歌曲時不知道要講什麼？</strong>
+          <p>照這三點就不會錯：① <strong>歌曲介紹</strong>（歌名／歌手／特色）② <strong>個人感想</strong>，或 ③ <strong>要點播給誰＋那位人對你的意義</strong>。</p>
+        </div>
+        <div class="faq-item">
+          <strong>Q4：做完第四節忘記「輸出」會怎樣？</strong>
+          <p>只存「專案檔」別台電腦可能打不開！第四節一定要執行<strong>「輸出／匯出」</strong>成一般音訊檔，作品欣賞時才能順利播放。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>資訊科技教材站 ・ 作者：林暐昇老師</footer>
+  </div>
+
+  <script type="module">
+    import * as cloud from '../../cloud.js?v=20261214-radio-course-v1';
+
+    const COURSE_SLUG = 'radio-course';
+    const GROUPS = {
+      s1: ['s1_1', 's1_2', 's1_3'],
+      s2: ['s2_1', 's2_2'],
+      s3: ['s3_a', 's3_b', 's3_c', 's3_song'],
+      s4: ['s4_1', 's4_2', 's4_3']
+    };
+
+    const checks = Array.from(document.querySelectorAll('.step-check'));
+    const progressText = document.getElementById('progress-text');
+    const progressFill = document.getElementById('progress-fill');
+    const authGuest = document.getElementById('auth-guest');
+    const authUser = document.getElementById('auth-user');
+    const userBadge = document.getElementById('user-badge');
+    const syncStatus = document.getElementById('sync-status');
+    const guestStatus = document.getElementById('guest-status');
+    const authError = document.getElementById('auth-error');
+    const btnLogout = document.getElementById('btn-logout');
+    const btnReset = document.getElementById('btn-reset');
+    const teacherLoginForm = document.getElementById('teacher-login-form');
+    const teacherPanel = document.getElementById('teacher-panel');
+    const classSelect = document.getElementById('class-select');
+    const teacherTbody = document.getElementById('teacher-tbody');
+    const teacherSummary = document.getElementById('teacher-summary');
+
+    let currentProfile = null;
+    let currentRevision = 0;
+    let saveTimer = null;
+
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function setSyncPill(text, kind = '') {
+      syncStatus.textContent = text;
+      syncStatus.className = 'sync-pill' + (kind ? ' ' + kind : '');
+    }
+
+    function showAuthError(msg) {
+      if (!msg) {
+        authError.textContent = '';
+        authError.classList.add('hidden');
+      } else {
+        authError.textContent = msg;
+        authError.classList.remove('hidden');
+      }
+    }
+
+    function updateProgressUI() {
+      const done = checks.filter(c => c.checked).length;
+      const total = checks.length;
+      const pct = Math.round((done / total) * 100);
+      progressText.textContent = `${done} / ${total} (${pct}%)`;
+      progressFill.style.width = `${pct}%`;
+    }
+
+    function clearChecksUI() {
+      checks.forEach(c => { c.checked = false; });
+      updateProgressUI();
+    }
+
+    function applyStateObj(stateObj) {
+      const map = stateObj?.checks || {};
+      checks.forEach(c => { c.checked = Boolean(map[c.dataset.id]); });
+      updateProgressUI();
+    }
+
+    function buildPayload() {
+      const map = {};
+      checks.forEach(c => { map[c.dataset.id] = c.checked; });
+      const done = checks.filter(c => c.checked).length;
+      const total = checks.length;
+      const pct = Math.round((done / total) * 100);
+      return {
+        checks: map,
+        done,
+        total,
+        progress: pct,
+        score: pct,
+        completed: done === total
+      };
+    }
+
+    async function syncToCloudNow() {
+      if (!currentProfile || currentProfile.role !== 'student') return;
+      setSyncPill('⏳ 雲端同步中…');
+      try {
+        currentRevision = Math.max(currentRevision + 1, 1);
+        await cloud.saveCourseProgress(COURSE_SLUG, {
+          state: buildPayload(),
+          revision: currentRevision,
+          updatedMs: Date.now()
+        });
+        const t = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        setSyncPill(`✅ 已同步雲端（${t}）`, 'ok');
+      } catch (err) {
+        setSyncPill(`⚠️ 同步失敗：${err.message}`, 'err');
+      }
+    }
+
+    function scheduleSync() {
+      if (!currentProfile || currentProfile.role !== 'student') {
+        guestStatus.textContent = '⚠️ 尚未登入座號，目前勾選不會存到雲端！';
+        guestStatus.className = 'sync-pill warn';
+        return;
+      }
+      setSyncPill('⏳ 準備儲存…');
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(syncToCloudNow, 250);
+    }
+
+    async function loadTeacherClassData(classId) {
+      if (!classId) return;
+      teacherTbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);text-align:center;">正在讀取全班進度…</td></tr>';
+      try {
+        const rows = await cloud.teacherCourseClass(classId, COURSE_SLUG);
+        if (!rows.length) {
+          teacherTbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);text-align:center;">這個班級目前還沒有學生登入。</td></tr>';
+          teacherSummary.textContent = '目前尚無學生紀錄。';
+          return;
+        }
+        let started = 0, finished = 0;
+        const countGroup = (map, ids) => ids.filter(id => Boolean(map?.[id])).length;
+        teacherTbody.innerHTML = rows.map(r => {
+          const map = r.state?.checks || {};
+          const done = checks.filter(c => Boolean(map[c.dataset.id])).length;
+          const total = checks.length;
+          const pct = Math.round((done / total) * 100);
+          if (done > 0) started++;
+          if (done === total) finished++;
+          const c1 = countGroup(map, GROUPS.s1);
+          const c2 = countGroup(map, GROUPS.s2);
+          const c3 = countGroup(map, GROUPS.s3);
+          const c4 = countGroup(map, GROUPS.s4);
+          const updated = r.updated_at ? new Date(r.updated_at).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : '—';
+          return `<tr>
+            <td><strong>${esc(r.display_name || '未命名')}</strong></td>
+            <td><span class="mini-bar"><i style="width:${pct}%"></i></span><strong>${done} / ${total}</strong> (${pct}%)</td>
+            <td><span class="chip-done ${c1 === 3 ? 'full' : ''}">${c1} / 3</span></td>
+            <td><span class="chip-done ${c2 === 2 ? 'full' : ''}">${c2} / 2</span></td>
+            <td><span class="chip-done ${c3 === 4 ? 'full' : ''}">${c3} / 4</span></td>
+            <td><span class="chip-done ${c4 === 3 ? 'full' : ''}">${c4} / 3</span></td>
+            <td style="color:var(--muted);font-size:12px;">${esc(updated)}</td>
+          </tr>`;
+        }).join('');
+        teacherSummary.textContent = `共 ${rows.length} 位學生・已開始 ${started} 人・全部完成 ${finished} 人`;
+      } catch (err) {
+        teacherTbody.innerHTML = `<tr><td colspan="7" style="color:var(--err);text-align:center;">讀取失敗：${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    async function initTeacherView() {
+      teacherPanel.classList.remove('hidden');
+      setSyncPill('👩‍🏫 教師檢視模式', 'ok');
+      try {
+        const list = await cloud.classes();
+        if (!list.length) {
+          classSelect.innerHTML = '<option value="">尚無班級</option>';
+          teacherTbody.innerHTML = '<tr><td colspan="7" style="color:var(--muted);text-align:center;">請先在位元探險隊或系統平臺建立三位數班級碼。</td></tr>';
+          return;
+        }
+        classSelect.innerHTML = list.map(item => {
+          const c = item.classes || {};
+          return `<option value="${esc(item.class_id)}">${esc(c.name || '班級')}（${esc(c.class_code || '')}）</option>`;
+        }).join('');
+        await loadTeacherClassData(classSelect.value);
+      } catch (err) {
+        teacherTbody.innerHTML = `<tr><td colspan="7" style="color:var(--err);text-align:center;">無法載入班級清單：${esc(err.message)}</td></tr>`;
+      }
+    }
+
+    async function enterLoggedInState() {
+      showAuthError('');
+      try {
+        currentProfile = await cloud.profile();
+      } catch (err) {
+        currentProfile = null;
+        return;
+      }
+      authGuest.classList.add('hidden');
+      authUser.classList.remove('hidden');
+      btnLogout.classList.remove('hidden');
+
+      if (currentProfile.role === 'teacher') {
+        userBadge.textContent = `👩‍🏫 老師：${currentProfile.display_name || currentProfile.email}`;
+        await initTeacherView();
+      } else {
+        teacherPanel.classList.add('hidden');
+        userBadge.textContent = `👤 學生座號：${currentProfile.display_name || ''}`;
+        setSyncPill('⏳ 正在載入雲端進度…');
+        try {
+          const row = await cloud.loadCourseProgress(COURSE_SLUG);
+          if (row && row.state) {
+            currentRevision = Number(row.revision || 0);
+            applyStateObj(row.state);
+            const t = row.updated_at ? new Date(row.updated_at).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : '';
+            setSyncPill(`✅ 已載入雲端紀錄${t ? '（' + t + '）' : ''}`, 'ok');
+          } else {
+            currentRevision = 0;
+            clearChecksUI();
+            setSyncPill('✅ 已連線雲端（尚無紀錄）', 'ok');
+          }
+        } catch (err) {
+          setSyncPill(`⚠️ 讀取失敗：${err.message}`, 'err');
+        }
+      }
+    }
+
+    function enterGuestState() {
+      currentProfile = null;
+      currentRevision = 0;
+      authUser.classList.add('hidden');
+      authGuest.classList.remove('hidden');
+      btnLogout.classList.add('hidden');
+      teacherPanel.classList.add('hidden');
+      guestStatus.textContent = '⚠️ 未登入（電腦還原會清空）';
+      guestStatus.className = 'sync-pill warn';
+      clearChecksUI();
+    }
+
+    checks.forEach(c => {
+      c.addEventListener('change', () => {
+        updateProgressUI();
+        scheduleSync();
+      });
+    });
+
+    btnReset.addEventListener('click', async () => {
+      if (!confirm('確定要清除所有勾選進度嗎？')) return;
+      clearChecksUI();
+      if (currentProfile?.role === 'student') {
+        await syncToCloudNow();
+      }
+    });
+
+    document.getElementById('btn-toggle-teacher').addEventListener('click', () => {
+      teacherLoginForm.classList.toggle('hidden');
+    });
+
+    document.getElementById('seat-login-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      showAuthError('');
+      const input = document.getElementById('seat-input');
+      const btn = document.getElementById('btn-seat-login');
+      const seat = input.value.trim();
+      btn.disabled = true;
+      btn.textContent = '登入中…';
+      try {
+        await cloud.loginSeat(seat);
+        input.value = '';
+        await enterLoggedInState();
+      } catch (err) {
+        showAuthError(err.message || '座號登入失敗，請確認 5 位數班級座號是否正確。');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '登入座號';
+      }
+    });
+
+    teacherLoginForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      showAuthError('');
+      const btn = document.getElementById('btn-teacher-login');
+      const email = document.getElementById('teacher-email').value.trim();
+      const pass = document.getElementById('teacher-pass').value;
+      btn.disabled = true;
+      btn.textContent = '登入中…';
+      try {
+        await cloud.login(email, pass);
+        document.getElementById('teacher-pass').value = '';
+        await enterLoggedInState();
+      } catch (err) {
+        showAuthError(err.message || '老師登入失敗。');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '登入查看全班進度';
+      }
+    });
+
+    btnLogout.addEventListener('click', async () => {
+      try { await cloud.logout(); } catch {}
+      enterGuestState();
+    });
+
+    classSelect.addEventListener('change', () => loadTeacherClassData(classSelect.value));
+    document.getElementById('btn-refresh-class').addEventListener('click', () => loadTeacherClassData(classSelect.value));
+
+    // Boot
+    updateProgressUI();
+    if (!cloud.configured()) {
+      guestStatus.textContent = '⚠️ 尚未設定 Supabase';
+      guestStatus.className = 'sync-pill err';
+    } else {
+      try {
+        const s = await cloud.session();
+        if (s) await enterLoggedInState();
+      } catch {
+        enterGuestState();
+      }
+    }
+  </script>
+</body>
+</html>
