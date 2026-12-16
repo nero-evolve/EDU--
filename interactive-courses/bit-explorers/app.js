@@ -197,7 +197,9 @@ function renderStudent(){
  }
  if(s.t==='pixel'){
   const bits=q.answer||'0'.repeat(64);
-  html+='<p>照著上方的 0 和 1 還原笑臉。<b>1 是亮格，0 是暗格。</b>可以點一下切換，也可以按住滑鼠拖過多格。</p><div class="pixel-source">'+HEART.join('<br>')+'</div><div class="pix" id="grid" aria-label="8 乘 8 像素畫布">'+[...bits].map((b,k)=>'<button data-pixel="'+k+'" class="'+(b==='1'?'lit':'')+'" aria-label="第 '+(Math.floor(k/8)+1)+' 列第 '+(k%8+1)+' 格：'+(b==='1'?'1 亮':'0 暗')+'" aria-pressed="'+(b==='1')+'" '+(q.ok?'disabled':'')+'></button>').join('')+'</div><button id="confirm-pixel" class="plain" '+(q.ok?'disabled':'')+'>檢查圖案</button>';
+  const litCount=[...bits].filter(b=>b==='1').length;
+  const rowsHtml=HEART.map((row,i)=>'<div class="pixel-row"><em>'+(i+1)+'</em><span>'+row+'</span></div>').join('');
+  html+='<p>照著旁邊的 0 和 1 還原笑臉。<b>1 是亮格（白），0 是暗格（黑）。</b>可以點一下切換，也可以按住滑鼠拖過多格。</p><div class="pixel-workspace"><div class="pixel-source" aria-label="笑臉的 0 和 1 編碼">'+rowsHtml+'</div><div class="pixel-canvas-wrap"><div class="pix" id="grid" aria-label="8 乘 8 像素畫布">'+[...bits].map((b,k)=>'<button data-pixel="'+k+'" class="'+(b==='1'?'lit':'')+'" aria-label="第 '+(Math.floor(k/8)+1)+' 列第 '+(k%8+1)+' 格：'+(b==='1'?'1 亮':'0 暗')+'" aria-pressed="'+(b==='1')+'" '+(q.ok?'disabled':'')+'></button>').join('')+'</div><div class="pixel-actions"><button id="confirm-pixel" class="pixel-check-btn" '+(q.ok?'disabled':'')+'>檢查圖案</button><button id="clear-pixel" class="pixel-reset-btn" '+(q.ok?'disabled':'')+'>重來（變回全黑）</button><span id="pixel-count" class="pixel-count">已點亮 '+litCount+' 格</span></div></div></div>';
  }
  if(s.t==='wave')html+='<div class="sound-game-intro"><b>任務：幫小波修復音效</b><p>灰線是原本的聲音，橘線是把快照連起來後拼出的聲音。試著調整每段音效拍幾張快照。</p></div><canvas id="wave" width="900" height="250" aria-label="灰色原音波形和橘色快照復原波形"></canvas><label for="sample">快照數：<b id="sample-value">'+(q.answer||16)+'</b></label><input id="sample" type="range" min="3" max="64" value="'+(q.answer||16)+'" '+(q.ok?'disabled':'')+'><div class="sound-range-hints"><span><b>快照少</b>：復原較粗略</span><span><b>快照多</b>：能保留較多變化</span></div><p>已觀察：快照少時 '+(q.low?'✓':'○')+'　·　快照多時 '+(q.high?'✓':'○')+'</p><button id="confirm-wave" class="plain" '+(q.ok?'disabled':'')+'>完成修復</button>';
  if(isAction(s)&&s.t!=='trick'){
@@ -247,13 +249,22 @@ function renderStudent(){
  if($('#confirm-trick'))$('#confirm-trick').onclick=()=>send('submit',q.answer);
  if($('#grid')){
   let bits=[...(q.answer||'0'.repeat(64))],painting=false,mode='1',dirty=false;
-  const paint=b=>{if(!b||q.ok)return;const k=+b.dataset.pixel;if(bits[k]===mode)return;bits[k]=mode;dirty=true;b.classList.toggle('lit',mode==='1');b.setAttribute('aria-pressed',mode==='1');b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/：.*$/,'：'+(mode==='1'?'1 白色':'0 黑色')));};
+  const updateCount=()=>{const el=$('#pixel-count');if(el)el.textContent='已點亮 '+bits.filter(b=>b==='1').length+' 格';};
+  const paint=b=>{if(!b||q.ok)return;const k=+b.dataset.pixel;if(bits[k]===mode)return;bits[k]=mode;dirty=true;b.classList.toggle('lit',mode==='1');b.setAttribute('aria-pressed',mode==='1');b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/：.*$/,'：'+(mode==='1'?'1 亮':'0 暗')));updateCount();};
   $('#grid').onpointerdown=e=>{const b=e.target.closest('[data-pixel]');if(!b||q.ok)return;painting=true;mode=bits[+b.dataset.pixel]==='1'?'0':'1';paint(b);e.preventDefault();};
   $('#grid').onpointermove=e=>{if(!painting)return;const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-pixel]');if(b)paint(b);};
   const end=()=>{if(!painting)return;painting=false;if(dirty){dirty=false;send('draft',bits.join(''));}};
   document.onpointerup=end;document.onpointercancel=end;
   document.querySelectorAll('[data-pixel]').forEach(b=>b.onclick=e=>{if(e.detail===0&&!q.ok){mode=bits[+b.dataset.pixel]==='1'?'0':'1';paint(b);send('draft',bits.join(''));}});
   $('#confirm-pixel').onclick=()=>send('submit',bits.join(''));
+  if($('#clear-pixel'))$('#clear-pixel').onclick=()=>{
+   if(q.ok)return;
+   if(bits.every(x=>x==='0'))return;
+   bits=Array(64).fill('0');
+   document.querySelectorAll('[data-pixel]').forEach(b=>{b.classList.remove('lit');b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',b.getAttribute('aria-label').replace(/：.*$/,'：0 暗'));});
+   updateCount();
+   send('draft',bits.join(''));
+  };
  }else{document.onpointerup=null;document.onpointercancel=null;}
  if($('#sample')){$('#sample').oninput=e=>{$('#sample-value').textContent=e.target.value;drawWave(+e.target.value);};$('#sample').onchange=e=>send('draft',+e.target.value);$('#confirm-wave').onclick=()=>send('submit',+(q.answer||16));drawWave(q.answer||16);}
 }
