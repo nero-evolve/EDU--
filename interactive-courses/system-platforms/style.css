@@ -15,3 +15,22 @@ body{font-size:18px}.lesson-panel>p:not(.eyebrow),.worked-example p,.activity-in
 .hint-action{padding:11px 15px;border:1px solid #edc77e;border-radius:11px;background:#fff7e7;color:#76551b;font:inherit;font-weight:750;cursor:pointer}.hint-action:disabled{opacity:.6;cursor:default}.hint [data-hint-text]{margin:12px 0 0;padding:12px 14px;border-radius:10px;background:#fff9ee;color:#674c24;font-size:17px;line-height:1.75}.hint [hidden]{display:none}
 .lesson-panel>.eyebrow:first-child{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 15px;border:2px solid #e39b32;border-radius:12px;background:#fff2d8;color:#754500;font-size:21px;font-weight:900;letter-spacing:.02em}.learn-instruction{margin:0 0 14px;padding:11px 15px;border-left:5px solid #e39b32;border-radius:0 11px 11px 0;background:#fff8e9;color:#754500;font-size:18px!important;font-weight:800}.memory-visual{padding:19px}.memory-caption{text-align:center;margin-bottom:13px;color:#31576b;font-size:17px;font-weight:800}.memory-levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.memory-levels>div{display:grid;justify-items:center;align-content:center;gap:6px;min-height:145px;padding:13px 8px;border:1px solid var(--line);border-radius:16px;background:#eaf6f8;text-align:center}.memory-levels>div:nth-child(even){background:#f4fafb}.memory-levels i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#12485f;color:#fff;font-style:normal;font-weight:800}.memory-levels strong{font-size:21px}.memory-levels b{color:#087f9c;font-size:17px}.memory-levels small{color:var(--muted);font-size:14px;line-height:1.45}.example-visual svg g>text:last-of-type{font-size:14px;font-weight:750;fill:#087f9c}
 @media(max-width:700px){.memory-levels{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-panel>.eyebrow:first-child{font-size:19px}.learn-instruction{font-size:17px!important}}
+/* 2026-12-16 cohesive site polish (Modern Emerald-Teal + Deep Navy) */
+:root{--ink:#0f1f38;--muted:#52647c;--line:#d5dfed;--teal:#059669;--deep:#0f3a4a;--wash:#ecfaf5;--shadow:0 16px 38px rgba(15,31,56,.08)}
+body{background:radial-gradient(ellipse at 94% 0%,rgba(5,150,105,.14) 0,transparent 32rem),radial-gradient(ellipse at 2% 45%,rgba(6,182,212,.12) 0,transparent 28rem),#f4f7f9}
+.topbar{padding:14px 18px;margin-top:14px;border:1px solid rgba(213,223,237,.95);border-radius:18px;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(15,31,56,.06)}
+.brand-mark{background:linear-gradient(135deg,#059669,#06b6d4)}
+.home-link,.quiet-button{font-weight:700;border-color:#d5dfed;color:#0f3a4a;transition:border-color .15s,background-color .15s,transform .12s}
+.home-link:hover,.quiet-button:hover{border-color:#059669;background:#ecfdf5;color:#047857;transform:translateY(-1px)}
+.status{margin-top:12px;border-radius:14px;border-left-color:#059669;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(15,31,56,.04)}
+.hero{background:linear-gradient(125deg,#0a2f3a 0%,#0f5c63 55%,#059669 100%);border-color:rgba(255,255,255,.12);color:#fff;box-shadow:0 24px 56px rgba(10,47,58,.24)}
+.hero .eyebrow{color:#6ee7b7}
+.hero-copy,.hero-copy strong{color:#dcfce7}
+.primary{background:linear-gradient(110deg,#059669,#06b6d4);box-shadow:0 10px 22px rgba(5,150,105,.28)}
+.hero .primary{background:linear-gradient(110deg,#f97316,#fb923c);box-shadow:0 10px 24px rgba(249,115,22,.34)}
+.lesson-head,.mission-banner{background:linear-gradient(120deg,#0a2f3a 0%,#0f5c63 55%,#059669 100%)}
+.zone,.chapter-card{border-color:#d5dfed;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;box-shadow:0 10px 24px rgba(15,31,56,.06)}
+.zone:not(.locked):hover,.chapter-card:hover{transform:translateY(-3px);border-color:#34d399;box-shadow:0 16px 32px rgba(5,150,105,.12)}
+.choice,.choice-list button,.order-pool button,.sort-item{transition:transform .12s ease,border-color .15s ease,background-color .15s ease}
+.choice:hover:not(:disabled),.choice-list button:hover,.order-pool button:hover,.sort-item:hover{border-color:#10b981;background:#ecfdf5;transform:translateY(-1px)}
+footer{margin-top:30px;border-top:1px solid #d5dfed;border-radius:16px;background:rgba(255,255,255,.55)}
