@@ -11,10 +11,10 @@ create table if not exists public.teaching_materials (
   resource_type text not null default 'lesson'
     check (resource_type in ('worksheet','lesson','slides','video','image','other')),
   description text not null default '',
-  audience text not null default 'student' check (audience in ('student','teacher')),
+  audience text not null default 'student' check (audience in ('student','student_view','teacher')),
   is_published boolean not null default true,
   storage_bucket text not null check (storage_bucket in ('learning-materials','teacher-materials')),
-  check ((audience = 'student' and is_published = true and storage_bucket = 'learning-materials') or (storage_bucket = 'teacher-materials' and (audience = 'teacher' or is_published = false))),
+  check ((audience in ('student','student_view') and is_published = true and storage_bucket = 'learning-materials') or (storage_bucket = 'teacher-materials' and (audience = 'teacher' or is_published = false))),
   storage_path text not null,
   original_name text not null,
   mime_type text not null default 'application/octet-stream',
@@ -26,7 +26,7 @@ create table if not exists public.teaching_materials (
 
 create index if not exists teaching_materials_student_browse
   on public.teaching_materials (grade, subject, title)
-  where audience = 'student' and is_published = true;
+  where audience in ('student','student_view') and is_published = true;
 
 update public.teaching_materials set subject = '資訊科技' where subject <> '資訊科技';
 -- Older uploads appended each filename to the theme title; remove that suffix so
@@ -42,7 +42,7 @@ grant insert, update, delete on public.teaching_materials to authenticated;
 drop policy if exists teaching_materials_student_read on public.teaching_materials;
 create policy teaching_materials_student_read
   on public.teaching_materials for select to anon, authenticated
-  using (audience = 'student' and is_published = true);
+  using (audience in ('student','student_view') and is_published = true);
 
 drop policy if exists teaching_materials_teacher_read on public.teaching_materials;
 create policy teaching_materials_teacher_read

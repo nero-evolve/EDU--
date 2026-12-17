@@ -12,10 +12,21 @@ function publicUrl(row){const c=window.__materialClient;const {data}=c.storage.f
 function previewUrl(row){const c=window.__materialClient;const {data}=c.storage.from(row.storage_bucket).getPublicUrl(row.storage_path);return data.publicUrl;}
 function isImageFile(row){return String(row.mime_type||'').startsWith('image/')||/\.(png|jpe?g|gif|webp|svg|avif|bmp)$/i.test(row.original_name||'');}
 function isHtmlFile(row){return /\.html?$/i.test(row.original_name||'')||String(row.mime_type||'').toLowerCase()==='text/html';}
+function isViewOnly(row){return row?.audience==='student_view';}
+function fileKind(row){
+  if(isImageFile(row))return 'image';
+  if(isHtmlFile(row))return 'html';
+  const name=row?.original_name||'',mime=String(row?.mime_type||'').toLowerCase();
+  if(/\.pdf$/i.test(name)||mime==='application/pdf')return 'pdf';
+  if(mime.startsWith('video/')||/\.(mp4|webm|ogg|mov)$/i.test(name))return 'video';
+  if(mime.startsWith('audio/')||/\.(mp3|wav|ogg|m4a)$/i.test(name))return 'audio';
+  if(mime.startsWith('text/')||/\.(txt|md|csv|json)$/i.test(name))return 'text';
+  return 'other';
+}
 function fileContentType(file){return /\.html?$/i.test(file.name)?'text/html':(file.type||'application/octet-stream');}
 
 async function fetchStudentMaterials(){
-  try{const c=await cloud.db();const {data,error}=await c.from('teaching_materials').select('*').eq('audience','student').eq('is_published',true).order('grade').order('title');if(error)throw error;materials=data||[];renderStudentMaterials();}
+  try{const c=await cloud.db();const {data,error}=await c.from('teaching_materials').select('*').in('audience',['student','student_view']).eq('is_published',true).order('grade').order('title');if(error)throw error;materials=data||[];renderStudentMaterials();}
   catch(e){setStudentMessage('目前無法載入教材。老師可能還沒完成教材資料庫設定。\n'+e.message,'error');}
 }
 function renderStudentMaterials(){
@@ -24,8 +35,9 @@ function renderStudentMaterials(){
   if(!rows.length){setStudentMessage(materials.length?'目前找不到符合條件的教材。':'老師還沒有發布教材。');return;}
   const groups=new Map();for(const row of rows){const key=JSON.stringify([row.grade,row.title,row.unit||'']);if(!groups.has(key))groups.set(key,{grade:row.grade,title:row.title,unit:row.unit||'',description:row.description||'',files:[]});groups.get(key).files.push(row);}
   const visible=[...groups.values()].filter(g=>!query||[g.title,g.unit,g.description,...g.files.map(f=>f.original_name)].some(t=>String(t||'').toLowerCase().includes(query)));
-  $('#material-list').innerHTML=visible.map(g=>'<details class="material-card material-group"><summary><div class="card-top"><span class="grade-chip">'+gradeName(g.grade)+'</span><span class="file-type">'+g.files.length+' 個檔案</span></div><h3>'+esc(g.title)+'</h3>'+(g.unit?'<p class="unit">'+esc(g.unit)+'</p>':'')+'<p class="description">'+esc(g.description||'老師準備的學習資源。')+'</p><span class="group-open">點開查看教材清單　＋</span></summary><div class="group-files">'+g.files.map(f=>{const url=previewUrl(f),image=isImageFile(f),name=esc(f.original_name),type=esc(typeName[f.resource_type]||typeName.other);return '<div class="group-file '+(image?'has-image-preview':'')+'">'+(image?'<div class="image-preview-card"><button type="button" class="image-preview" data-image-preview data-image-src="'+esc(url)+'" data-image-name="'+name+'" aria-label="預覽 '+name+'"><img src="'+esc(url)+'" alt="'+name+'" loading="lazy"><span>點圖預覽</span></button><b class="image-file-name">'+name+'</b><small class="image-file-type">'+type+'</small></div>':'<span class="group-file-info"><b>'+name+'</b><small>'+type+'</small></span>')+'<span class="group-file-actions"><a class="download-btn" href="'+esc(publicUrl(f))+'" target="_blank" rel="noopener" download="'+name+'">下載</a></span></div>';}).join('')+'</div></details>').join('');
-  const fileRows=$('#material-list').querySelectorAll('.group-file');let fileIndex=0;for(const group of visible)for(const file of group.files){if(isHtmlFile(file)){const rowEl=fileRows[fileIndex],url=previewUrl(file),title=file.original_name||'網頁教材';if(rowEl){rowEl.classList.add('has-html-open');const filename=rowEl.querySelector('.group-file-info b');if(filename){const link=document.createElement('a');link.className='html-file-open';link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=filename.textContent;link.title='在新視窗開啟 '+title;link.onclick=e=>{e.preventDefault();openHtmlMaterial(url,title);};filename.replaceWith(link);}const actions=rowEl.querySelector('.group-file-actions');if(actions){const openBtn=document.createElement('button');openBtn.type='button';openBtn.className='download-btn open-html-btn';openBtn.textContent='開啟';openBtn.title='在新視窗開啟 '+title;openBtn.onclick=()=>openHtmlMaterial(url,title);actions.prepend(openBtn);}}}fileIndex++;}
+  $('#material-list').innerHTML=visible.map(g=>'<details class="material-card material-group"><summary><div class="card-top"><span class="grade-chip">'+gradeName(g.grade)+'</span><span class="file-type">'+g.files.length+' 個檔案</span></div><h3>'+esc(g.title)+'</h3>'+(g.unit?'<p class="unit">'+esc(g.unit)+'</p>':'')+'<p class="description">'+esc(g.description||'老師準備的學習資源。')+'</p><span class="group-open">點開查看教材清單　＋</span></summary><div class="group-files">'+g.files.map(f=>{const url=previewUrl(f),image=isImageFile(f),viewOnly=isViewOnly(f),name=esc(f.original_name),type=esc(typeName[f.resource_type]||typeName.other),tag=viewOnly?' · <span class="view-only-pill">僅供檢視</span>':'',actions=viewOnly?'<button type="button" class="download-btn open-html-btn" data-view-id="'+esc(f.id)+'">檢視</button>':'<a class="download-btn" href="'+esc(publicUrl(f))+'" target="_blank" rel="noopener" download="'+name+'">下載</a>';return '<div class="group-file '+(image?'has-image-preview':'')+(viewOnly?' is-view-only':'')+'">'+(image?'<div class="image-preview-card"><button type="button" class="image-preview" data-image-preview data-image-src="'+esc(url)+'" data-image-name="'+name+'" data-view-only="'+(viewOnly?'1':'0')+'" aria-label="預覽 '+name+'"><img src="'+esc(url)+'" alt="'+name+'" loading="lazy"'+(viewOnly?' draggable="false" oncontextmenu="return false"':'')+'><span>點圖預覽</span></button><b class="image-file-name">'+name+'</b><small class="image-file-type">'+type+tag+'</small></div>':'<span class="group-file-info"><b>'+name+'</b><small>'+type+tag+'</small></span>')+'<span class="group-file-actions">'+actions+'</span></div>';}).join('')+'</div></details>').join('');
+  const fileRows=$('#material-list').querySelectorAll('.group-file');let fileIndex=0;for(const group of visible)for(const file of group.files){const rowEl=fileRows[fileIndex],url=previewUrl(file),title=file.original_name||'教材',viewOnly=isViewOnly(file);if(rowEl){if(isHtmlFile(file)){rowEl.classList.add('has-html-open');const filename=rowEl.querySelector('.group-file-info b');if(filename){const link=document.createElement('a');link.className='html-file-open';link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=filename.textContent;link.title='在新視窗開啟 '+title;link.onclick=e=>{e.preventDefault();openHtmlMaterial(url,title);};filename.replaceWith(link);}if(!viewOnly){const actions=rowEl.querySelector('.group-file-actions');if(actions){const openBtn=document.createElement('button');openBtn.type='button';openBtn.className='download-btn open-html-btn';openBtn.textContent='開啟';openBtn.title='在新視窗開啟 '+title;openBtn.onclick=()=>openHtmlMaterial(url,title);actions.prepend(openBtn);}}}else if(viewOnly&&!isImageFile(file)){const filename=rowEl.querySelector('.group-file-info b');if(filename){const btn=document.createElement('button');btn.type='button';btn.className='html-file-open view-file-link';btn.textContent=filename.textContent;btn.title='檢視 '+title;btn.onclick=()=>openViewOnlyFile(file);filename.replaceWith(btn);}}}fileIndex++;}
+  document.querySelectorAll('[data-view-id]').forEach(b=>b.onclick=()=>{const f=materials.find(x=>x.id===b.dataset.viewId);if(f)openViewOnlyFile(f);});
   bindImagePreviews();
 }
 async function openHtmlMaterial(url,title){
@@ -43,10 +55,42 @@ async function openHtmlMaterial(url,title){
     alert('開啟網頁教材失敗：'+err.message);
   }
 }
+function openViewOnlyFile(file){
+  const kind=fileKind(file),url=previewUrl(file),title=file.original_name||'教材';
+  if(kind==='html'){openHtmlMaterial(url,title);return;}
+  if(kind==='image'){openImageDialog(url,title,true);return;}
+  let dialog=document.querySelector('#file-preview-dialog');
+  if(!dialog){
+    document.body.insertAdjacentHTML('beforeend','<dialog id="file-preview-dialog" class="image-preview-dialog file-preview-dialog"><div class="file-preview-head"><b id="file-preview-title"></b><button type="button" class="image-preview-close" aria-label="關閉預覽">關閉 ✕</button></div><div id="file-preview-body" class="file-preview-body" oncontextmenu="return false"></div></dialog>');
+    dialog=document.querySelector('#file-preview-dialog');
+    dialog.querySelector('.image-preview-close').onclick=()=>{dialog.querySelector('#file-preview-body').innerHTML='';dialog.close();};
+    dialog.addEventListener('click',e=>{if(e.target===dialog){dialog.querySelector('#file-preview-body').innerHTML='';dialog.close();}});
+  }
+  dialog.querySelector('#file-preview-title').textContent=title+'（僅供檢視）';
+  const body=dialog.querySelector('#file-preview-body');
+  if(kind==='pdf'){body.innerHTML='<iframe src="'+esc(url)+'#toolbar=0&navpanes=0" title="'+esc(title)+'"></iframe>';}
+  else if(kind==='video'){body.innerHTML='<video controls controlsList="nodownload" disablePictureInPicture oncontextmenu="return false" src="'+esc(url)+'"></video>';}
+  else if(kind==='audio'){body.innerHTML='<audio controls controlsList="nodownload" oncontextmenu="return false" src="'+esc(url)+'"></audio>';}
+  else if(kind==='text'){
+    body.innerHTML='<p class="file-preview-note">正在載入內容…</p>';
+    fetch(url,{cache:'no-store'}).then(r=>r.text()).then(t=>{body.innerHTML='<pre class="file-preview-text"></pre>';body.querySelector('pre').textContent=t;}).catch(()=>{body.innerHTML='<p class="file-preview-note">無法載入文字內容。</p>';});
+  }else{
+    body.innerHTML='<p class="file-preview-note">此檔案格式無法直接在網頁中預覽，老師已設定為「僅能檢視，不可下載」。請依老師課堂畫面或說明進行操作。</p>';
+  }
+  dialog.showModal();
+}
+function openImageDialog(src,name,viewOnly=false){
+
+
+  const img=dialog.querySelector('img');img.src=src;img.alt=name||'';
+  if(viewOnly){img.setAttribute('draggable','false');img.oncontextmenu=()=>false;}else{img.removeAttribute('draggable');img.oncontextmenu=null;}
+  dialog.querySelector('p').textContent=(name||'')+(viewOnly?'（僅供檢視）':'');
+  dialog.showModal();
+}
 function bindImagePreviews(){
-  let dialog=document.querySelector('#image-preview-dialog');
-  if(!dialog){document.body.insertAdjacentHTML('beforeend','<dialog id="image-preview-dialog" class="image-preview-dialog"><button type="button" class="image-preview-close" aria-label="關閉預覽">關閉 ✕</button><img alt=""><p></p></dialog>');dialog=document.querySelector('#image-preview-dialog');dialog.querySelector('.image-preview-close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});}
-  document.querySelectorAll('[data-image-preview]').forEach(button=>button.onclick=()=>{const img=dialog.querySelector('img');img.src=button.dataset.imageSrc;img.alt=button.dataset.imageName||'';dialog.querySelector('p').textContent=button.dataset.imageName||'';dialog.showModal();});
+
+
+  document.querySelectorAll('[data-image-preview]').forEach(button=>button.onclick=()=>openImageDialog(button.dataset.imageSrc,button.dataset.imageName,button.dataset.viewOnly==='1'));
 }
 
 function teacherLogin(message=''){
@@ -71,11 +115,11 @@ function teacherAccountsPanel(){
 
 function teacherForm(row=null){
   const r=row||{};editing=r.id||null;
-  return '<section class="form-panel"><h3>'+(editing?'編輯教材':'新增教材')+'</h3><form id="material-form"><div class="form-grid"><label>教材主題<input name="title" maxlength="120" required value="'+esc(r.title||'')+'" placeholder="例如：手遊抽卡實作"></label><label>年級<select name="grade" required><option value="">選擇年級</option>'+[7,8,9].map(g=>'<option value="'+g+'" '+(Number(r.grade)===g?'selected':'')+'>'+gradeName(g)+'</option>').join('')+'</select></label><label>科目<input value="資訊科技" readonly><small class="subject-label">本站科目固定為資訊科技</small></label><label>單元／主題<input name="unit" maxlength="100" placeholder="例如：Scratch 專題" value="'+esc(r.unit||'')+'"></label><label>教材類型<select name="resource_type">'+Object.entries(typeName).map(([k,v])=>'<option value="'+k+'" '+((r.resource_type||'lesson')===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label>學生存取範圍<select name="audience"><option value="student" '+((r.audience||'student')==='student'?'selected':'')+'>學生可檢視與下載</option><option value="teacher" '+(r.audience==='teacher'?'selected':'')+'>老師限定</option></select></label><label class="wide">簡介<textarea name="description" maxlength="500" placeholder="簡單說明這個主題的教材內容">'+esc(r.description||'')+'</textarea></label><label class="wide">教材檔案<input id="material-files" name="files" type="file" '+(editing?'':'multiple')+'><small class="subject-label">可分次選取檔案：每次選取後會加入待上傳清單；不限制檔案格式。單檔上限依 Supabase Storage 設定。</small>'+(editing&&r.original_name?'<small class="subject-label">目前檔案：'+esc(r.original_name)+'（不選新檔即可保留）</small>':'')+'<small class="subject-label">若 .html 開啟後顯示程式碼，請在編輯時重新選取該 HTML 檔並儲存，系統會更新為網頁格式；下載功能仍保留。</small><div id="file-queue" class="file-queue"></div></label><label class="wide checkbox-field"><input type="checkbox" name="is_published" '+(r.audience==='teacher'||r.is_published===false?'':'checked')+'><span>發布給學生（取消勾選會存成草稿）</span></label></div><div class="form-actions"><button class="primary">'+(editing?'儲存修改':'上傳教材')+'</button>'+(editing?'<button type="button" id="cancel-edit" class="secondary-btn">取消編輯</button>':'')+'</div><p id="form-message" class="form-error"></p></form></section>';
+  return '<section class="form-panel"><h3>'+(editing?'編輯教材':'新增教材')+'</h3><form id="material-form"><div class="form-grid"><label>教材主題<input name="title" maxlength="120" required value="'+esc(r.title||'')+'" placeholder="例如：手遊抽卡實作"></label><label>年級<select name="grade" required><option value="">選擇年級</option>'+[7,8,9].map(g=>'<option value="'+g+'" '+(Number(r.grade)===g?'selected':'')+'>'+gradeName(g)+'</option>').join('')+'</select></label><label>科目<input value="資訊科技" readonly><small class="subject-label">本站科目固定為資訊科技</small></label><label>單元／主題<input name="unit" maxlength="100" placeholder="例如：Scratch 專題" value="'+esc(r.unit||'')+'"></label><label>教材類型<select name="resource_type">'+Object.entries(typeName).map(([k,v])=>'<option value="'+k+'" '+((r.resource_type||'lesson')===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label>學生存取範圍<select name="audience"><option value="student" '+((r.audience||'student')==='student'?'selected':'')+'>學生可檢視與下載</option><option value="student_view" '+(r.audience==='student_view'?'selected':'')+'>學生僅能檢視（不可下載）</option><option value="teacher" '+(r.audience==='teacher'?'selected':'')+'>老師限定</option></select></label><label class="wide">簡介<textarea name="description" maxlength="500" placeholder="簡單說明這個主題的教材內容">'+esc(r.description||'')+'</textarea></label><label class="wide">教材檔案<input id="material-files" name="files" type="file" '+(editing?'':'multiple')+'><small class="subject-label">可分次選取檔案：每次選取後會加入待上傳清單；不限制檔案格式。單檔上限依 Supabase Storage 設定。</small>'+(editing&&r.original_name?'<small class="subject-label">目前檔案：'+esc(r.original_name)+'（不選新檔即可保留）</small>':'')+'<small class="subject-label">若 .html 開啟後顯示程式碼，請在編輯時重新選取該 HTML 檔並儲存，系統會更新為網頁格式；下載功能仍保留。</small><div id="file-queue" class="file-queue"></div></label><label class="wide checkbox-field"><input type="checkbox" name="is_published" '+(r.audience==='teacher'||r.is_published===false?'':'checked')+'><span>發布給學生（取消勾選會存成草稿）</span></label></div><div class="form-actions"><button class="primary">'+(editing?'儲存修改':'上傳教材')+'</button>'+(editing?'<button type="button" id="cancel-edit" class="secondary-btn">取消編輯</button>':'')+'</div><p id="form-message" class="form-error"></p></form></section>';
 }
 function teacherTable(){
   if(!materials.length)return '<div class="empty-state">還沒有教材。可用上方表單新增第一份教材。</div>';
-  return '<div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>教材</th><th>年級／科目</th><th>存取範圍</th><th>狀態</th><th>檔案</th><th>管理</th></tr></thead><tbody>'+materials.map(r=>{const owns=r.created_by===currentUser?.id;return '<tr><td><b>'+esc(r.title)+'</b>'+(r.unit?'<br><span class="subject-label">'+esc(r.unit)+'</span>':'')+'</td><td>'+gradeName(r.grade)+'<br>'+esc(r.subject)+'</td><td>'+(r.audience==='student'?'學生可看':'<span class="private-chip">老師限定</span>')+'</td><td>'+(r.is_published?'已發布':'草稿')+'</td><td><a class="quiet-link" href="#" data-download="'+esc(r.id)+'">下載</a><br><span class="subject-label">'+esc(r.original_name||'')+'</span></td><td>'+(owns?'<div class="table-actions"><button class="small-btn" data-edit="'+esc(r.id)+'">編輯</button><button class="danger-btn" data-delete="'+esc(r.id)+'">刪除</button></div>':'<span class="subject-label">僅檢視</span>')+'</td></tr>';}).join('')+'</tbody></table></div>';
+  return '<div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>教材</th><th>年級／科目</th><th>存取範圍</th><th>狀態</th><th>檔案</th><th>管理</th></tr></thead><tbody>'+materials.map(r=>{const owns=r.created_by===currentUser?.id;return '<tr><td><b>'+esc(r.title)+'</b>'+(r.unit?'<br><span class="subject-label">'+esc(r.unit)+'</span>':'')+'</td><td>'+gradeName(r.grade)+'<br>'+esc(r.subject)+'</td><td>'+(r.audience==='student'?'學生可看與下載':r.audience==='student_view'?'<span class="view-only-chip">學生僅檢視</span>':'<span class="private-chip">老師限定</span>')+'</td><td>'+(r.is_published?'已發布':'草稿')+'</td><td><a class="quiet-link" href="#" data-download="'+esc(r.id)+'">下載</a><br><span class="subject-label">'+esc(r.original_name||'')+'</span></td><td>'+(owns?'<div class="table-actions"><button class="small-btn" data-edit="'+esc(r.id)+'">編輯</button><button class="danger-btn" data-delete="'+esc(r.id)+'">刪除</button></div>':'<span class="subject-label">僅檢視</span>')+'</td></tr>';}).join('')+'</tbody></table></div>';
 }
 async function loadTeacherMaterials(){
   try{
@@ -107,7 +151,7 @@ async function bindMaterialForm(){
   drawQueue();
   form.onsubmit=async e=>{
     e.preventDefault();const data=new FormData(form),files=queuedFiles.slice(),button=form.querySelector('.primary'),messageEl=$('#form-message');
-    const old=materials.find(x=>x.id===editing),audience=String(data.get('audience')),isPublished=audience==='student'&&data.has('is_published'),bucket=audience==='student'&&isPublished?STUDENT_BUCKET:TEACHER_BUCKET;
+    const old=materials.find(x=>x.id===editing),audience=String(data.get('audience')),isStudentAudience=audience==='student'||audience==='student_view',isPublished=isStudentAudience&&data.has('is_published'),bucket=isPublished?STUDENT_BUCKET:TEACHER_BUCKET;
     if(editing&&files.length>1){messageEl.textContent='編輯時一次只能替換一個檔案。';return;}
     if(!editing&&!files.length){messageEl.textContent='請先選擇要上傳的檔案。';return;}
     button.disabled=true;let saved=0,activeUpload=null;
