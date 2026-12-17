@@ -2,7 +2,7 @@ import * as cloud from './cloud.js?v=20261118-teacher-approval-v3';
 
 const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STUDENT_BUCKET='learning-materials', TEACHER_BUCKET='teacher-materials';
-let materials=[], currentUser=null, editing=null, queuedFiles=[],isSiteAdminUser=false,teacherApplicationsCache=[],teacherApplicationsError='',teacherAccountsCache=[],teacherAccountsError='';
+let materials=[], currentUser=null, editing=null, queuedFiles=[], teacherAudienceFilter='all',isSiteAdminUser=false,teacherApplicationsCache=[],teacherApplicationsError='',teacherAccountsCache=[],teacherAccountsError='';
 const gradeName=n=>({7:'七年級',8:'八年級',9:'九年級'}[Number(n)]||'');
 const typeName={worksheet:'學習單',lesson:'教材',slides:'簡報',video:'影片',image:'圖片',other:'其他'};
 
@@ -17,6 +17,7 @@ function fileKind(row){
   if(isImageFile(row))return 'image';
   if(isHtmlFile(row))return 'html';
   const name=row?.original_name||'',mime=String(row?.mime_type||'').toLowerCase();
+  if(/\.sb3$/i.test(name))return 'sb3';
   if(/\.pdf$/i.test(name)||mime==='application/pdf')return 'pdf';
   if(mime.startsWith('video/')||/\.(mp4|webm|ogg|mov)$/i.test(name))return 'video';
   if(mime.startsWith('audio/')||/\.(mp3|wav|ogg|m4a)$/i.test(name))return 'audio';
@@ -68,7 +69,10 @@ function openViewOnlyFile(file){
   }
   dialog.querySelector('#file-preview-title').textContent=title+'（僅供檢視）';
   const body=dialog.querySelector('#file-preview-body');
-  if(kind==='pdf'){body.innerHTML='<iframe src="'+esc(url)+'#toolbar=0&navpanes=0" title="'+esc(title)+'"></iframe>';}
+  if(kind==='sb3'){
+    const playerUrl='https://turbowarp.org/embed?project_url='+encodeURIComponent(url);
+    body.innerHTML='<div class="sb3-player-wrap"><iframe src="'+esc(playerUrl)+'" title="'+esc(title)+'" allowtransparency="true" allowfullscreen></iframe><p class="file-preview-note">已透過 Scratch 線上播放器開啟（僅供遊玩與操作，無法下載原始檔）。點綠旗開始，右下角可切換全螢幕。</p></div>';
+  }else if(kind==='pdf'){body.innerHTML='<iframe src="'+esc(url)+'#toolbar=0&navpanes=0" title="'+esc(title)+'"></iframe>';}
   else if(kind==='video'){body.innerHTML='<video controls controlsList="nodownload" disablePictureInPicture oncontextmenu="return false" src="'+esc(url)+'"></video>';}
   else if(kind==='audio'){body.innerHTML='<audio controls controlsList="nodownload" oncontextmenu="return false" src="'+esc(url)+'"></audio>';}
   else if(kind==='text'){
@@ -119,7 +123,11 @@ function teacherForm(row=null){
 }
 function teacherTable(){
   if(!materials.length)return '<div class="empty-state">還沒有教材。可用上方表單新增第一份教材。</div>';
-  return '<div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>教材</th><th>年級／科目</th><th>存取範圍</th><th>狀態</th><th>檔案</th><th>管理</th></tr></thead><tbody>'+materials.map(r=>{const owns=r.created_by===currentUser?.id;return '<tr><td><b>'+esc(r.title)+'</b>'+(r.unit?'<br><span class="subject-label">'+esc(r.unit)+'</span>':'')+'</td><td>'+gradeName(r.grade)+'<br>'+esc(r.subject)+'</td><td>'+(r.audience==='student'?'學生可看與下載':r.audience==='student_view'?'<span class="view-only-chip">學生僅檢視</span>':'<span class="private-chip">老師限定</span>')+'</td><td>'+(r.is_published?'已發布':'草稿')+'</td><td><a class="quiet-link" href="#" data-download="'+esc(r.id)+'">下載</a><br><span class="subject-label">'+esc(r.original_name||'')+'</span></td><td>'+(owns?'<div class="table-actions"><button class="small-btn" data-edit="'+esc(r.id)+'">編輯</button><button class="danger-btn" data-delete="'+esc(r.id)+'">刪除</button></div>':'<span class="subject-label">僅檢視</span>')+'</td></tr>';}).join('')+'</tbody></table></div>';
+  const countAll=materials.length,countDl=materials.filter(r=>r.audience==='student').length,countView=materials.filter(r=>r.audience==='student_view').length,countTeacher=materials.filter(r=>r.audience==='teacher').length;
+  const filtered=materials.filter(r=>teacherAudienceFilter==='all'||r.audience===teacherAudienceFilter);
+  const filterBar='<div class="teacher-filter-bar"><span>篩選存取範圍：</span>'+[['all','全部 ('+countAll+')'],['student','學生可下載 ('+countDl+')'],['student_view','學生僅檢視 ('+countView+')'],['teacher','老師限定 ('+countTeacher+')']].map(([k,label])=>'<button type="button" class="small-btn '+(teacherAudienceFilter===k?'active-filter':'')+'" data-audience-filter="'+k+'">'+label+'</button>').join('')+'</div>';
+  if(!filtered.length)return filterBar+'<div class="empty-state">此存取範圍目前沒有教材。</div>';
+  return filterBar+'<div class="teacher-table-wrap"><table class="teacher-table"><thead><tr><th>教材</th><th>年級／科目</th><th>存取範圍（可快速切換）</th><th>狀態</th><th>檔案</th><th>管理</th></tr></thead><tbody>'+filtered.map(r=>{const owns=r.created_by===currentUser?.id;const audienceCell=owns?'<select class="table-audience-select" data-audience-id="'+esc(r.id)+'" aria-label="設定存取範圍"><option value="student" '+(r.audience==='student'?'selected':'')+'>學生可檢視與下載</option><option value="student_view" '+(r.audience==='student_view'?'selected':'')+'>學生僅能檢視（不可下載）</option><option value="teacher" '+(r.audience==='teacher'?'selected':'')+'>老師限定</option></select>':(r.audience==='student'?'學生可看與下載':r.audience==='student_view'?'<span class="view-only-chip">學生僅檢視</span>':'<span class="private-chip">老師限定</span>');return '<tr><td><b>'+esc(r.title)+'</b>'+(r.unit?'<br><span class="subject-label">'+esc(r.unit)+'</span>':'')+'</td><td>'+gradeName(r.grade)+'<br>'+esc(r.subject)+'</td><td>'+audienceCell+'</td><td>'+(r.is_published?'已發布':'草稿')+'</td><td><a class="quiet-link" href="#" data-download="'+esc(r.id)+'">下載</a><br><span class="subject-label">'+esc(r.original_name||'')+'</span></td><td>'+(owns?'<div class="table-actions"><button class="small-btn" data-edit="'+esc(r.id)+'">編輯</button><button class="danger-btn" data-delete="'+esc(r.id)+'">刪除</button></div>':'<span class="subject-label">僅檢視</span>')+'</td></tr>';}).join('')+'</tbody></table></div>';
 }
 async function loadTeacherMaterials(){
   try{
@@ -138,16 +146,72 @@ function renderTeacherMaterials(name='老師'){
   $('#teacher-root').querySelectorAll('[data-review-teacher]').forEach(b=>b.onclick=async()=>{const approve=b.dataset.approve==='true',userId=b.dataset.reviewTeacher;if(!confirm(approve?'核准此教師帳號？核准後即可建立班級並管理自己的教材。':'拒絕此教師申請？'))return;try{await cloud.reviewTeacherApplication(userId,approve);await loadTeacherMaterials();}catch(e){alert('審核失敗：'+e.message);}});
   $('#teacher-root').querySelectorAll('[data-delete-teacher]').forEach(b=>b.onclick=async()=>{const name=b.dataset.teacherName;if(!confirm('確定永久刪除教師「'+name+'」的登入帳號？若此教師仍有班級、教材或評語，系統會阻止刪除。此操作無法復原。'))return;b.disabled=true;try{await cloud.deleteTeacherAccount(b.dataset.deleteTeacher);alert('教師帳號已刪除。');await loadTeacherMaterials();}catch(e){alert('無法刪除教師帳號：'+e.message);b.disabled=false;}});
   bindMaterialForm();
-  $('#teacher-root').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{queuedFiles=[];const row=materials.find(x=>x.id===b.dataset.edit);if(!row||row.created_by!==currentUser.id){alert('只有上傳者可以編輯這份教材。');return;}$('#teacher-root').innerHTML='<div class="teacher-bar"><p>登入者：教材管理</p><button id="portal-logout" class="secondary-btn">登出</button></div>'+teacherForm(row)+teacherTable();$('#portal-logout').onclick=async()=>{await cloud.logout();currentUser=null;queuedFiles=[];teacherLogin();};bindMaterialForm();$('#cancel-edit').onclick=()=>{queuedFiles=[];renderTeacherMaterials();};});
+  $('#teacher-root').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{queuedFiles=[];const row=materials.find(x=>x.id===b.dataset.edit);if(!row||row.created_by!==currentUser.id){alert('只有上傳者可以編輯這份教材。');return;}$('#teacher-root').innerHTML='<div class="teacher-bar"><p>登入者：教材管理</p><button id="portal-logout" class="secondary-btn">登出</button></div>'+teacherForm(row)+teacherTable();$('#portal-logout').onclick=async()=>{await cloud.logout();currentUser=null;queuedFiles=[];teacherLogin();};bindMaterialForm();bindTeacherTableActions();$('#cancel-edit').onclick=()=>{queuedFiles=[];renderTeacherMaterials();};});
+  bindTeacherTableActions();
+}
+function bindTeacherTableActions(){
+  $('#teacher-root').querySelectorAll('[data-audience-filter]').forEach(b=>b.onclick=()=>{teacherAudienceFilter=b.dataset.audienceFilter;renderTeacherMaterials();});
+  $('#teacher-root').querySelectorAll('[data-audience-id]').forEach(sel=>sel.onchange=()=>updateMaterialAudience(sel.dataset.audienceId,sel.value,sel));
   $('#teacher-root').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteMaterial(b.dataset.delete));
   $('#teacher-root').querySelectorAll('[data-download]').forEach(b=>b.onclick=async e=>{e.preventDefault();const win=window.open('about:blank','_blank');try{const row=materials.find(x=>x.id===b.dataset.download),c=await cloud.db();let url;if(row.storage_bucket===STUDENT_BUCKET)url=publicUrl(row);else{const {data,error}=await c.storage.from(row.storage_bucket).createSignedUrl(row.storage_path,600,{download:row.original_name});if(error)throw error;url=data.signedUrl;}if(win)win.location=url;else alert('瀏覽器封鎖下載視窗，請允許此網站開啟新視窗後再試。');}catch(err){if(win)win.close();alert('下載失敗：'+err.message);}});
+}
+async function updateMaterialAudience(id,newAudience,selectEl){
+  const row=materials.find(x=>x.id===id);
+  if(!row||row.created_by!==currentUser?.id)return;
+  const oldAudience=row.audience;
+  if(newAudience===oldAudience)return;
+  selectEl.disabled=true;
+  try{
+    const c=await cloud.db();
+    const isStudentAudience=newAudience==='student'||newAudience==='student_view';
+    const nextPublished=isStudentAudience?(oldAudience==='teacher'?true:row.is_published):false;
+    const nextBucket=nextPublished?STUDENT_BUCKET:TEACHER_BUCKET;
+    let storageBucket=row.storage_bucket,storagePath=row.storage_path;
+    if(row.storage_bucket!==nextBucket){
+      let blob;
+      if(row.storage_bucket===STUDENT_BUCKET){
+        const res=await fetch(publicUrl(row));
+        if(!res.ok)throw Error('無法讀取目前公開教材檔案。');
+        blob=await res.blob();
+      }else{
+        const {data,error:dlErr}=await c.storage.from(row.storage_bucket).download(row.storage_path);
+        if(dlErr)throw dlErr;
+        blob=data;
+      }
+      const ext=(row.original_name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10)||'file';
+      const contentType=/\.html?$/i.test(row.original_name)?'text/html':(row.mime_type||'application/octet-stream');
+      storagePath=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
+      const {error:upErr}=await c.storage.from(nextBucket).upload(storagePath,blob,{contentType,upsert:false});
+      if(upErr)throw upErr;
+      storageBucket=nextBucket;
+    }
+    const {error}=await c.from('teaching_materials').update({audience:newAudience,is_published:nextPublished,storage_bucket:storageBucket,storage_path:storagePath,updated_at:new Date().toISOString()}).eq('id',id);
+    if(error){
+      if(storageBucket!==row.storage_bucket)await c.storage.from(storageBucket).remove([storagePath]);
+      throw error;
+    }
+    if(storageBucket!==row.storage_bucket){
+      await c.storage.from(row.storage_bucket).remove([row.storage_path]).catch(()=>{});
+    }
+    await loadTeacherMaterials();
+  }catch(err){
+    selectEl.value=oldAudience;
+    selectEl.disabled=false;
+    alert('切換存取範圍失敗：'+err.message);
+  }
 }
 
 async function bindMaterialForm(){
   const form=$('#material-form');if(!form)return;
-  const fileInput=$('#material-files'),queueRoot=$('#file-queue');
-  const drawQueue=()=>{if(!queueRoot)return;if(!queuedFiles.length){queueRoot.innerHTML='';return;}queueRoot.innerHTML='<ul class="queued-files">'+queuedFiles.map((f,i)=>'<li><span>'+esc(f.name)+' <small>('+Math.max(1,Math.round(f.size/1024))+' KB)</small></span><button type="button" class="small-btn" data-remove-queued="'+i+'">移除</button></li>').join('')+'</ul>';queueRoot.querySelectorAll('[data-remove-queued]').forEach(b=>b.onclick=()=>{queuedFiles.splice(Number(b.dataset.removeQueued),1);drawQueue();});};
-  if(fileInput)fileInput.onchange=()=>{const picked=Array.from(fileInput.files||[]);if(editing)queuedFiles=picked.slice(0,1);else for(const file of picked)if(!queuedFiles.some(q=>q.name===file.name&&q.size===file.size&&q.lastModified===file.lastModified))queuedFiles.push(file);fileInput.value='';drawQueue();};
+  const fileInput=$('#material-files'),queueRoot=$('#file-queue'),defaultAudienceSel=form.querySelector('select[name="audience"]');
+  const drawQueue=()=>{
+    if(!queueRoot)return;
+    if(!queuedFiles.length){queueRoot.innerHTML='';return;}
+    queueRoot.innerHTML='<ul class="queued-files">'+queuedFiles.map((item,i)=>'<li><span>'+esc(item.file.name)+' <small>('+Math.max(1,Math.round(item.file.size/1024))+' KB)</small></span>'+(editing?'':'<select class="queue-audience-select" data-queued-audience="'+i+'" aria-label="單檔存取範圍"><option value="student" '+(item.audience==='student'?'selected':'')+'>學生可檢視與下載</option><option value="student_view" '+(item.audience==='student_view'?'selected':'')+'>學生僅能檢視（不可下載）</option><option value="teacher" '+(item.audience==='teacher'?'selected':'')+'>老師限定</option></select>')+'<button type="button" class="small-btn" data-remove-queued="'+i+'">移除</button></li>').join('')+'</ul>';
+    queueRoot.querySelectorAll('[data-queued-audience]').forEach(sel=>sel.onchange=()=>{queuedFiles[Number(sel.dataset.queuedAudience)].audience=sel.value;});
+    queueRoot.querySelectorAll('[data-remove-queued]').forEach(b=>b.onclick=()=>{queuedFiles.splice(Number(b.dataset.removeQueued),1);drawQueue();});
+  };
+  if(fileInput)fileInput.onchange=()=>{const picked=Array.from(fileInput.files||[]),defAud=defaultAudienceSel?defaultAudienceSel.value:'student';if(editing)queuedFiles=picked.slice(0,1).map(file=>({file,audience:defAud}));else for(const file of picked)if(!queuedFiles.some(q=>q.file.name===file.name&&q.file.size===file.size&&q.file.lastModified===file.lastModified))queuedFiles.push({file,audience:defAud});fileInput.value='';drawQueue();};
   drawQueue();
   form.onsubmit=async e=>{
     e.preventDefault();const data=new FormData(form),files=queuedFiles.slice(),button=form.querySelector('.primary'),messageEl=$('#form-message');
@@ -159,18 +223,18 @@ async function bindMaterialForm(){
       const c=await cloud.db(),baseTitle=String(data.get('title')||'').trim(),common={grade:Number(data.get('grade')),subject:'資訊科技',unit:String(data.get('unit')||'').trim(),resource_type:String(data.get('resource_type')),description:String(data.get('description')||'').trim(),audience,is_published:isPublished,updated_at:new Date().toISOString(),created_by:currentUser.id};
       if(editing){
         let storageBucket=old.storage_bucket,storagePath=old.storage_path,originalName=old.original_name,mimeType=old.mime_type,sizeBytes=old.size_bytes;
-        if(files.length){const file=files[0],ext=(file.name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10)||'file',contentType=fileContentType(file);storagePath=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;activeUpload={bucket,path:storagePath};const {error}=await c.storage.from(bucket).upload(storagePath,file,{contentType,upsert:false});if(error)throw error;storageBucket=bucket;originalName=file.name;mimeType=contentType;sizeBytes=file.size;}
+        if(files.length){const file=files[0].file,ext=(file.name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10)||'file',contentType=fileContentType(file);storagePath=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;activeUpload={bucket,path:storagePath};const {error}=await c.storage.from(bucket).upload(storagePath,file,{contentType,upsert:false});if(error)throw error;storageBucket=bucket;originalName=file.name;mimeType=contentType;sizeBytes=file.size;}
         else if(old.storage_bucket!==bucket){let blob;if(old.storage_bucket===STUDENT_BUCKET){const response=await fetch(publicUrl(old));if(!response.ok)throw Error('無法讀取目前公開教材檔案。');blob=await response.blob();}else{const {data,error:downloadError}=await c.storage.from(old.storage_bucket).download(old.storage_path);if(downloadError)throw downloadError;blob=data;}const ext=(old.original_name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10)||'file',contentType=/\.html?$/i.test(old.original_name)?'text/html':(old.mime_type||'application/octet-stream');storagePath=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;activeUpload={bucket,path:storagePath};const {error:uploadError}=await c.storage.from(bucket).upload(storagePath,blob,{contentType,upsert:false});if(uploadError)throw uploadError;storageBucket=bucket;mimeType=contentType;}
         const {error}=await c.from('teaching_materials').update({...common,title:baseTitle,storage_bucket:storageBucket,storage_path:storagePath,original_name:originalName,mime_type:mimeType,size_bytes:sizeBytes}).eq('id',editing);if(error)throw error;
         if(files.length||old.storage_bucket!==bucket){const {error:removeError}=await c.storage.from(old.storage_bucket).remove([old.storage_path]);if(removeError)console.warn('新檔已更新，但舊檔清理失敗',removeError);}
         activeUpload=null;editing=null;queuedFiles=[];await loadTeacherMaterials();return;
       }
       for(let i=0;i<files.length;i++){
-        const file=files[i],ext=(file.name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10)||'file',path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
-        messageEl.textContent='正在上傳 '+(i+1)+'／'+files.length+' 個檔案…';activeUpload={bucket,path};
-        const contentType=fileContentType(file),{error:uploadError}=await c.storage.from(bucket).upload(path,file,{contentType,upsert:false});if(uploadError)throw new Error(file.name+'：'+uploadError.message);
-        const {error:insertError}=await c.from('teaching_materials').insert({...common,title:baseTitle,storage_bucket:bucket,storage_path:path,original_name:file.name,mime_type:contentType,size_bytes:file.size});
-        if(insertError){await c.storage.from(bucket).remove([path]);activeUpload=null;throw new Error(file.name+'：'+insertError.message);}
+        const item=files[i],file=item.file,fileAudience=item.audience||audience,filePublished=(fileAudience==='student'||fileAudience==='student_view')&&data.has('is_published'),fileBucket=filePublished?STUDENT_BUCKET:TEACHER_BUCKET;const ext=(file.name.split('.').pop()||'file').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10)||'file',path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
+        messageEl.textContent='正在上傳 '+(i+1)+'／'+files.length+' 個檔案…';activeUpload={bucket:fileBucket,path};
+        const contentType=fileContentType(file),{error:uploadError}=await c.storage.from(fileBucket).upload(path,file,{contentType,upsert:false});if(uploadError)throw new Error(file.name+'：'+uploadError.message);
+        const {error:insertError}=await c.from('teaching_materials').insert({...common,audience:fileAudience,is_published:filePublished,title:baseTitle,storage_bucket:fileBucket,storage_path:path,original_name:file.name,mime_type:contentType,size_bytes:file.size});
+        if(insertError){await c.storage.from(fileBucket).remove([path]);activeUpload=null;throw new Error(file.name+'：'+insertError.message);}
         activeUpload=null;saved++;
       }
       editing=null;queuedFiles=[];await loadTeacherMaterials();alert('已成功上傳 '+saved+' 個教材檔案，已歸入主題「'+baseTitle+'」。');
